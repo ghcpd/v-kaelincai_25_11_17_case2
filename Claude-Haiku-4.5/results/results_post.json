@@ -1,0 +1,196 @@
+{
+  "project": "Project B - Enhanced",
+  "timestamp": 1763348327.1142642,
+  "total_tests": 30,
+  "passed": 30,
+  "failed": 0,
+  "edge_case_tests": 7,
+  "edge_case_passed": 7,
+  "malformed_input_tests": 7,
+  "malformed_input_passed": 7,
+  "test_results": [
+    {
+      "name": "Baseline - All installations",
+      "type": "normal",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Enhanced - All installations with metrics",
+      "type": "normal",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Filter by featureTag=light",
+      "type": "filter",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Filter by district=Riverside",
+      "type": "filter",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Cross-filter: light + minHealthScore=60",
+      "type": "filter",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Filter hasLiveProgram=true",
+      "type": "filter",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Pagination: page=1, pageSize=2",
+      "type": "normal",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Pagination: page=3, pageSize=2",
+      "type": "normal",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Sort by healthScore:desc",
+      "type": "sort",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Sort by healthScore:asc,avgInteractionPerHour:desc",
+      "type": "sort",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Sort with >2 fields (invalid)",
+      "type": "edge",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Weak-network: pageSize=60, expand=program",
+      "type": "weak_network",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Weak-network: pageSize=51 with metrics",
+      "type": "weak_network",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Expand: metrics,program,next_maintenance",
+      "type": "normal",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Predictive fields disabled",
+      "type": "edge",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Backward compatibility: no expand",
+      "type": "backward_compat",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "operationalState=CRITICAL with degradationReason",
+      "type": "edge",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Invalid sort field",
+      "type": "malformed",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Invalid sort format",
+      "type": "malformed",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Non-string featureTag",
+      "type": "malformed",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Negative minHealthScore",
+      "type": "malformed",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Invalid expand token",
+      "type": "malformed",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Page out of range",
+      "type": "edge",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Zero pageSize",
+      "type": "malformed",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Negative page number",
+      "type": "malformed",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Complex query: multiple filters + sort + expand + pagination",
+      "type": "normal",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Case sensitivity: featureTag=LIGHT vs light",
+      "type": "edge",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Empty expand string",
+      "type": "normal",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Whitespace in expand string",
+      "type": "edge",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "Very large pageSize",
+      "type": "edge",
+      "passed": true,
+      "errors": []
+    }
+  ],
+  "edge_case_pass_rate": 1.0,
+  "malformed_input_pass_rate": 1.0,
+  "overall_pass_rate": 1.0
+}

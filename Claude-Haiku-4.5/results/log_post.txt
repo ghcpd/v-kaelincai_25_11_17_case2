@@ -1,0 +1,1558 @@
+
+============================================================
+Test 1: Baseline - All installations
+Type: normal
+============================================================
+Request: {
+  "query": {},
+  "headers": {
+    "X-Client-Version": "1.0.0"
+  },
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 20,
+    "total": 7,
+    "totalPages": 1,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE",
+      "operationalState": "DEGRADED",
+      "degradationReason": "Power load exceeds threshold"
+    },
+    {
+      "id": "inst_8801",
+      "name": "Crystal Cascade",
+      "location": {
+        "lat": 40.7128,
+        "lng": -74.006,
+        "district": "Downtown"
+      },
+      "status": "ACTIVE",
+      "operationalState": "NORMAL"
+    },
+    {
+      "id": "inst_7654",
+      "name": "Light Echo",
+      "location": {
+        "lat": 40.6892,
+   
+... (truncated)
+[PASS]
+
+============================================================
+Test 2: Enhanced - All installations with metrics
+Type: normal
+============================================================
+Request: {
+  "query": {
+    "expand": "metrics"
+  },
+  "headers": {
+    "X-Client-Version": "2.0.0"
+  },
+  "flags": {
+    "enablePredictiveFields": true,
+    "operationalStateFullRollout": true
+  }
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 20,
+    "total": 7,
+    "totalPages": 1,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE",
+      "operationalState": "DEGRADED",
+      "degradationReason": "Power load exceeds threshold",
+      "metrics": {
+        "healthScore": 72.0,
+        "avgInteractionPerHour": 184.0,
+        "currentPowerLoadKw": 3.4,
+        "lastFirmwareVersion": "2.7.1"
+      }
+    },
+    {
+      "id": "inst_8801",
+      "name": "Crystal Cascade",
+      "location": {
+        "lat": 40.7128,
+        "lng": -74.006,
+        "district": "Downtown"
+      },
+   
+... (truncated)
+[PASS]
+
+============================================================
+Test 3: Filter by featureTag=light
+Type: filter
+============================================================
+Request: {
+  "query": {
+    "featureTag": "light",
+    "expand": "metrics"
+  },
+  "headers": {},
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 20,
+    "total": 5,
+    "totalPages": 1,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE",
+      "operationalState": "DEGRADED",
+      "degradationReason": "Power load exceeds threshold",
+      "metrics": {
+        "healthScore": 72.0,
+        "avgInteractionPerHour": 184.0,
+        "currentPowerLoadKw": 3.4,
+        "lastFirmwareVersion": "2.7.1"
+      }
+    },
+    {
+      "id": "inst_8801",
+      "name": "Crystal Cascade",
+      "location": {
+        "lat": 40.7128,
+        "lng": -74.006,
+        "district": "Downtown"
+      },
+   
+... (truncated)
+[PASS]
+
+============================================================
+Test 4: Filter by district=Riverside
+Type: filter
+============================================================
+Request: {
+  "query": {
+    "district": "Riverside",
+    "expand": "metrics"
+  },
+  "headers": {},
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 20,
+    "total": 1,
+    "totalPages": 1,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE",
+      "operationalState": "DEGRADED",
+      "degradationReason": "Power load exceeds threshold",
+      "metrics": {
+        "healthScore": 72.0,
+        "avgInteractionPerHour": 184.0,
+        "currentPowerLoadKw": 3.4,
+        "lastFirmwareVersion": "2.7.1"
+      }
+    }
+  ],
+  "warnings": []
+}
+[PASS]
+
+============================================================
+Test 5: Cross-filter: light + minHealthScore=60
+Type: filter
+============================================================
+Request: {
+  "query": {
+    "featureTag": "light",
+    "minHealthScore": 60,
+    "expand": "metrics,program"
+  },
+  "headers": {},
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 20,
+    "total": 3,
+    "totalPages": 1,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE",
+      "operationalState": "DEGRADED",
+      "degradationReason": "Power load exceeds threshold",
+      "metrics": {
+        "healthScore": 72.0,
+        "avgInteractionPerHour": 184.0,
+        "currentPowerLoadKw": 3.4,
+        "lastFirmwareVersion": "2.7.1"
+      },
+      "program": {
+        "upcomingSlots": [
+          {
+            "start": "2025-11-17T10:00:00Z",
+            "end": "2025-11-17T10:15:00Z",
+            "title": "Morning Pulse
+... (truncated)
+[PASS]
+
+============================================================
+Test 6: Filter hasLiveProgram=true
+Type: filter
+============================================================
+Request: {
+  "query": {
+    "hasLiveProgram": true,
+    "expand": "program"
+  },
+  "headers": {},
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 20,
+    "total": 4,
+    "totalPages": 1,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE",
+      "operationalState": "DEGRADED",
+      "degradationReason": "Power load exceeds threshold",
+      "program": {
+        "upcomingSlots": [
+          {
+            "start": "2025-11-17T10:00:00Z",
+            "end": "2025-11-17T10:15:00Z",
+            "title": "Morning Pulse",
+            "interactive": true
+          },
+          {
+            "start": "2025-11-17T10:30:00Z",
+            "end": "2025-11-17T11:00:00Z",
+            "title": "E
+... (truncated)
+[PASS]
+
+============================================================
+Test 7: Pagination: page=1, pageSize=2
+Type: normal
+============================================================
+Request: {
+  "query": {
+    "page": 1,
+    "pageSize": 2,
+    "expand": "metrics"
+  },
+  "headers": {},
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 2,
+    "total": 7,
+    "totalPages": 4,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE",
+      "operationalState": "DEGRADED",
+      "degradationReason": "Power load exceeds threshold",
+      "metrics": {
+        "healthScore": 72.0,
+        "avgInteractionPerHour": 184.0,
+        "currentPowerLoadKw": 3.4,
+        "lastFirmwareVersion": "2.7.1"
+      }
+    },
+    {
+      "id": "inst_8801",
+      "name": "Crystal Cascade",
+      "location": {
+        "lat": 40.7128,
+        "lng": -74.006,
+        "district": "Downtown"
+      },
+    
+... (truncated)
+[PASS]
+
+============================================================
+Test 8: Pagination: page=3, pageSize=2
+Type: normal
+============================================================
+Request: {
+  "query": {
+    "page": 3,
+    "pageSize": 2
+  },
+  "headers": {},
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 3,
+    "pageSize": 2,
+    "total": 7,
+    "totalPages": 4,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_4412",
+      "name": "Pulse Generator",
+      "location": {
+        "lat": 40.7282,
+        "lng": -73.7949,
+        "district": "Queens"
+      },
+      "status": "ACTIVE",
+      "operationalState": "CRITICAL",
+      "degradationReason": "Health score critically low, communication timeouts"
+    },
+    {
+      "id": "inst_3301",
+      "name": "Ambient Glow",
+      "location": {
+        "lat": 40.6501,
+        "lng": -73.9496,
+        "district": "Brooklyn"
+      },
+      "status": "ACTIVE",
+      "operationalState": "NORMAL"
+    }
+  ],
+  "warnings": []
+}
+[PASS]
+
+============================================================
+Test 9: Sort by healthScore:desc
+Type: sort
+============================================================
+Request: {
+  "query": {
+    "sort": "healthScore:desc",
+    "expand": "metrics"
+  },
+  "headers": {},
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 20,
+    "total": 7,
+    "totalPages": 1,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_8801",
+      "name": "Crystal Cascade",
+      "location": {
+        "lat": 40.7128,
+        "lng": -74.006,
+        "district": "Downtown"
+      },
+      "status": "ACTIVE",
+      "operationalState": "NORMAL",
+      "metrics": {
+        "healthScore": 92.0,
+        "avgInteractionPerHour": 267.0,
+        "currentPowerLoadKw": 2.1,
+        "lastFirmwareVersion": "2.7.1"
+      }
+    },
+    {
+      "id": "inst_5523",
+      "name": "Sound Garden",
+      "location": {
+        "lat": 40.7489,
+        "lng": -73.968,
+        "district": "Midtown"
+      },
+      "status": "ACTIVE",
+      "operationalState": "NORMAL",
+      
+... (truncated)
+[PASS]
+
+============================================================
+Test 10: Sort by healthScore:asc,avgInteractionPerHour:desc
+Type: sort
+============================================================
+Request: {
+  "query": {
+    "sort": "healthScore:asc,avgInteractionPerHour:desc",
+    "expand": "metrics"
+  },
+  "headers": {},
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 20,
+    "total": 7,
+    "totalPages": 1,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_2210",
+      "name": "Interactive Canvas",
+      "location": {
+        "lat": 40.7549,
+        "lng": -73.984,
+        "district": "Downtown"
+      },
+      "status": "ACTIVE",
+      "operationalState": "NORMAL",
+      "metrics": {
+        "healthScore": 86.0,
+        "avgInteractionPerHour": 423.0,
+        "currentPowerLoadKw": 4.2,
+        "lastFirmwareVersion": "2.7.1"
+      }
+    },
+    {
+      "id": "inst_8801",
+      "name": "Crystal Cascade",
+      "location": {
+        "lat": 40.7128,
+        "lng": -74.006,
+        "district": "Downtown"
+      },
+      "status": "ACTIVE",
+      "operationalState": "NORMAL",
+... (truncated)
+[PASS]
+
+============================================================
+Test 11: Sort with >2 fields (invalid)
+Type: edge
+============================================================
+Request: {
+  "query": {
+    "sort": "healthScore:desc,lastInteractionAt:asc,id:asc"
+  },
+  "headers": {},
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 20,
+    "total": 7,
+    "totalPages": 1,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_8801",
+      "name": "Crystal Cascade",
+      "location": {
+        "lat": 40.7128,
+        "lng": -74.006,
+        "district": "Downtown"
+      },
+      "status": "ACTIVE",
+      "operationalState": "NORMAL"
+    },
+    {
+      "id": "inst_5523",
+      "name": "Sound Garden",
+      "location": {
+        "lat": 40.7489,
+        "lng": -73.968,
+        "district": "Midtown"
+      },
+      "status": "ACTIVE",
+      "operationalState": "NORMAL"
+    },
+    {
+      "id": "inst_2210",
+      "name": "Interactive Canvas",
+      "location": {
+        "lat": 40.7549,
+        "lng": -73.984,
+        "district": "Downtown"
+     
+... (truncated)
+[PASS]
+
+============================================================
+Test 12: Weak-network: pageSize=60, expand=program
+Type: weak_network
+============================================================
+Request: {
+  "query": {
+    "pageSize": 60,
+    "expand": "metrics,program"
+  },
+  "headers": {},
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 60,
+    "total": 7,
+    "totalPages": 1,
+    "truncated": true,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE",
+      "operationalState": "DEGRADED",
+      "degradationReason": "Power load exceeds threshold",
+      "metrics": {
+        "healthScore": 72.0,
+        "avgInteractionPerHour": 184.0,
+        "currentPowerLoadKw": 3.4,
+        "lastFirmwareVersion": "2.7.1"
+      }
+    },
+    {
+      "id": "inst_8801",
+      "name": "Crystal Cascade",
+      "location": {
+        "lat": 40.7128,
+        "lng": -74.006,
+        "district": "Downtown"
+      },
+    
+... (truncated)
+[PASS]
+
+============================================================
+Test 13: Weak-network: pageSize=51 with metrics
+Type: weak_network
+============================================================
+Request: {
+  "query": {
+    "pageSize": 51,
+    "expand": "metrics,program"
+  },
+  "headers": {},
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 51,
+    "total": 7,
+    "totalPages": 1,
+    "truncated": true,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE",
+      "operationalState": "DEGRADED",
+      "degradationReason": "Power load exceeds threshold",
+      "metrics": {
+        "healthScore": 72.0,
+        "avgInteractionPerHour": 184.0,
+        "currentPowerLoadKw": 3.4,
+        "lastFirmwareVersion": "2.7.1"
+      }
+    },
+    {
+      "id": "inst_8801",
+      "name": "Crystal Cascade",
+      "location": {
+        "lat": 40.7128,
+        "lng": -74.006,
+        "district": "Downtown"
+      },
+    
+... (truncated)
+[PASS]
+
+============================================================
+Test 14: Expand: metrics,program,next_maintenance
+Type: normal
+============================================================
+Request: {
+  "query": {
+    "expand": "metrics,program,next_maintenance",
+    "pageSize": 10
+  },
+  "headers": {},
+  "flags": {
+    "enablePredictiveFields": true
+  }
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 10,
+    "total": 7,
+    "totalPages": 1,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE",
+      "operationalState": "DEGRADED",
+      "degradationReason": "Power load exceeds threshold",
+      "metrics": {
+        "healthScore": 72.0,
+        "avgInteractionPerHour": 184.0,
+        "currentPowerLoadKw": 3.4,
+        "lastFirmwareVersion": "2.7.1"
+      },
+      "program": {
+        "upcomingSlots": [
+          {
+            "start": "2025-11-17T10:00:00Z",
+            "end": "2025-11-17T10:15:00Z",
+            "title": "Morning Pulse
+... (truncated)
+[PASS]
+
+============================================================
+Test 15: Predictive fields disabled
+Type: edge
+============================================================
+Request: {
+  "query": {
+    "expand": "metrics,program,next_maintenance"
+  },
+  "headers": {},
+  "flags": {
+    "enablePredictiveFields": false
+  }
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 20,
+    "total": 7,
+    "totalPages": 1,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE",
+      "operationalState": "DEGRADED",
+      "degradationReason": "Power load exceeds threshold",
+      "metrics": {
+        "healthScore": 72.0,
+        "avgInteractionPerHour": 184.0,
+        "currentPowerLoadKw": 3.4,
+        "lastFirmwareVersion": "2.7.1"
+      },
+      "program": {
+        "upcomingSlots": [
+          {
+            "start": "2025-11-17T10:00:00Z",
+            "end": "2025-11-17T10:15:00Z",
+            "title": "Morning Pulse
+... (truncated)
+[PASS]
+
+============================================================
+Test 16: Backward compatibility: no expand
+Type: backward_compat
+============================================================
+Request: {
+  "query": {
+    "page": 1,
+    "pageSize": 10
+  },
+  "headers": {
+    "X-Client-Version": "1.0.0"
+  },
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 10,
+    "total": 7,
+    "totalPages": 1,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE",
+      "operationalState": "DEGRADED",
+      "degradationReason": "Power load exceeds threshold"
+    },
+    {
+      "id": "inst_8801",
+      "name": "Crystal Cascade",
+      "location": {
+        "lat": 40.7128,
+        "lng": -74.006,
+        "district": "Downtown"
+      },
+      "status": "ACTIVE",
+      "operationalState": "NORMAL"
+    },
+    {
+      "id": "inst_7654",
+      "name": "Light Echo",
+      "location": {
+        "lat": 40.6892,
+   
+... (truncated)
+[PASS]
+
+============================================================
+Test 17: operationalState=CRITICAL with degradationReason
+Type: edge
+============================================================
+Request: {
+  "query": {
+    "featureTag": "interactive",
+    "expand": "metrics"
+  },
+  "headers": {},
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 20,
+    "total": 4,
+    "totalPages": 1,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE",
+      "operationalState": "DEGRADED",
+      "degradationReason": "Power load exceeds threshold",
+      "metrics": {
+        "healthScore": 72.0,
+        "avgInteractionPerHour": 184.0,
+        "currentPowerLoadKw": 3.4,
+        "lastFirmwareVersion": "2.7.1"
+      }
+    },
+    {
+      "id": "inst_5523",
+      "name": "Sound Garden",
+      "location": {
+        "lat": 40.7489,
+        "lng": -73.968,
+        "district": "Midtown"
+      },
+      "
+... (truncated)
+[PASS]
+
+============================================================
+Test 18: Invalid sort field
+Type: malformed
+============================================================
+Request: {
+  "query": {
+    "sort": "invalidField:desc"
+  },
+  "headers": {},
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 20,
+    "total": 7,
+    "totalPages": 1,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE",
+      "operationalState": "DEGRADED",
+      "degradationReason": "Power load exceeds threshold"
+    },
+    {
+      "id": "inst_8801",
+      "name": "Crystal Cascade",
+      "location": {
+        "lat": 40.7128,
+        "lng": -74.006,
+        "district": "Downtown"
+      },
+      "status": "ACTIVE",
+      "operationalState": "NORMAL"
+    },
+    {
+      "id": "inst_7654",
+      "name": "Light Echo",
+      "location": {
+        "lat": 40.6892,
+   
+... (truncated)
+[PASS]
+
+============================================================
+Test 19: Invalid sort format
+Type: malformed
+============================================================
+Request: {
+  "query": {
+    "sort": "healthScore"
+  },
+  "headers": {},
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 20,
+    "total": 7,
+    "totalPages": 1,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE",
+      "operationalState": "DEGRADED",
+      "degradationReason": "Power load exceeds threshold"
+    },
+    {
+      "id": "inst_8801",
+      "name": "Crystal Cascade",
+      "location": {
+        "lat": 40.7128,
+        "lng": -74.006,
+        "district": "Downtown"
+      },
+      "status": "ACTIVE",
+      "operationalState": "NORMAL"
+    },
+    {
+      "id": "inst_7654",
+      "name": "Light Echo",
+      "location": {
+        "lat": 40.6892,
+   
+... (truncated)
+[PASS]
+
+============================================================
+Test 20: Non-string featureTag
+Type: malformed
+============================================================
+Request: {
+  "query": {
+    "featureTag": 123
+  },
+  "headers": {},
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 20,
+    "total": 7,
+    "totalPages": 1,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE",
+      "operationalState": "DEGRADED",
+      "degradationReason": "Power load exceeds threshold"
+    },
+    {
+      "id": "inst_8801",
+      "name": "Crystal Cascade",
+      "location": {
+        "lat": 40.7128,
+        "lng": -74.006,
+        "district": "Downtown"
+      },
+      "status": "ACTIVE",
+      "operationalState": "NORMAL"
+    },
+    {
+      "id": "inst_7654",
+      "name": "Light Echo",
+      "location": {
+        "lat": 40.6892,
+   
+... (truncated)
+[PASS]
+
+============================================================
+Test 21: Negative minHealthScore
+Type: malformed
+============================================================
+Request: {
+  "query": {
+    "minHealthScore": -10
+  },
+  "headers": {},
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 20,
+    "total": 7,
+    "totalPages": 1,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE",
+      "operationalState": "DEGRADED",
+      "degradationReason": "Power load exceeds threshold"
+    },
+    {
+      "id": "inst_8801",
+      "name": "Crystal Cascade",
+      "location": {
+        "lat": 40.7128,
+        "lng": -74.006,
+        "district": "Downtown"
+      },
+      "status": "ACTIVE",
+      "operationalState": "NORMAL"
+    },
+    {
+      "id": "inst_7654",
+      "name": "Light Echo",
+      "location": {
+        "lat": 40.6892,
+   
+... (truncated)
+[PASS]
+
+============================================================
+Test 22: Invalid expand token
+Type: malformed
+============================================================
+Request: {
+  "query": {
+    "expand": "metrics,unknown,program"
+  },
+  "headers": {},
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 20,
+    "total": 7,
+    "totalPages": 1,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE",
+      "operationalState": "DEGRADED",
+      "degradationReason": "Power load exceeds threshold",
+      "metrics": {
+        "healthScore": 72.0,
+        "avgInteractionPerHour": 184.0,
+        "currentPowerLoadKw": 3.4,
+        "lastFirmwareVersion": "2.7.1"
+      },
+      "program": {
+        "upcomingSlots": [
+          {
+            "start": "2025-11-17T10:00:00Z",
+            "end": "2025-11-17T10:15:00Z",
+            "title": "Morning Pulse
+... (truncated)
+[PASS]
+
+============================================================
+Test 23: Page out of range
+Type: edge
+============================================================
+Request: {
+  "query": {
+    "page": 999,
+    "pageSize": 10
+  },
+  "headers": {},
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 10,
+    "total": 7,
+    "totalPages": 1,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE",
+      "operationalState": "DEGRADED",
+      "degradationReason": "Power load exceeds threshold"
+    },
+    {
+      "id": "inst_8801",
+      "name": "Crystal Cascade",
+      "location": {
+        "lat": 40.7128,
+        "lng": -74.006,
+        "district": "Downtown"
+      },
+      "status": "ACTIVE",
+      "operationalState": "NORMAL"
+    },
+    {
+      "id": "inst_7654",
+      "name": "Light Echo",
+      "location": {
+        "lat": 40.6892,
+   
+... (truncated)
+[PASS]
+
+============================================================
+Test 24: Zero pageSize
+Type: malformed
+============================================================
+Request: {
+  "query": {
+    "pageSize": 0,
+    "page": 1
+  },
+  "headers": {},
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 1,
+    "total": 7,
+    "totalPages": 7,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE",
+      "operationalState": "DEGRADED",
+      "degradationReason": "Power load exceeds threshold"
+    }
+  ],
+  "warnings": [
+    "pageSize adjusted to 1"
+  ]
+}
+[PASS]
+
+============================================================
+Test 25: Negative page number
+Type: malformed
+============================================================
+Request: {
+  "query": {
+    "page": -5,
+    "pageSize": 10
+  },
+  "headers": {},
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 10,
+    "total": 7,
+    "totalPages": 1,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE",
+      "operationalState": "DEGRADED",
+      "degradationReason": "Power load exceeds threshold"
+    },
+    {
+      "id": "inst_8801",
+      "name": "Crystal Cascade",
+      "location": {
+        "lat": 40.7128,
+        "lng": -74.006,
+        "district": "Downtown"
+      },
+      "status": "ACTIVE",
+      "operationalState": "NORMAL"
+    },
+    {
+      "id": "inst_7654",
+      "name": "Light Echo",
+      "location": {
+        "lat": 40.6892,
+   
+... (truncated)
+[PASS]
+
+============================================================
+Test 26: Complex query: multiple filters + sort + expand + pagination
+Type: normal
+============================================================
+Request: {
+  "query": {
+    "district": "Downtown",
+    "featureTag": "light",
+    "minHealthScore": 70,
+    "hasLiveProgram": true,
+    "sort": "healthScore:desc,avgInteractionPerHour:asc",
+    "expand": "metrics,program",
+    "page": 1,
+    "pageSize": 10
+  },
+  "headers": {
+    "X-Client-Version": "2.0.0"
+  },
+  "flags": {
+    "enablePredictiveFields": true
+  }
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 10,
+    "total": 1,
+    "totalPages": 1,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_8801",
+      "name": "Crystal Cascade",
+      "location": {
+        "lat": 40.7128,
+        "lng": -74.006,
+        "district": "Downtown"
+      },
+      "status": "ACTIVE",
+      "operationalState": "NORMAL",
+      "metrics": {
+        "healthScore": 92.0,
+        "avgInteractionPerHour": 267.0,
+        "currentPowerLoadKw": 2.1,
+        "lastFirmwareVersion": "2.7.1"
+      },
+      "program": {
+        "upcomingSlots": [
+          {
+            "start": "2025-11-17T10:15:00Z",
+            "end": "2025-11-17T10:45:00Z",
+            "title": "Crystal Cascade Show",
+            "interactive": false
+          }
+      
+... (truncated)
+[PASS]
+
+============================================================
+Test 27: Case sensitivity: featureTag=LIGHT vs light
+Type: edge
+============================================================
+Request: {
+  "query": {
+    "featureTag": "LIGHT",
+    "expand": "metrics"
+  },
+  "headers": {},
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 20,
+    "total": 5,
+    "totalPages": 1,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE",
+      "operationalState": "DEGRADED",
+      "degradationReason": "Power load exceeds threshold",
+      "metrics": {
+        "healthScore": 72.0,
+        "avgInteractionPerHour": 184.0,
+        "currentPowerLoadKw": 3.4,
+        "lastFirmwareVersion": "2.7.1"
+      }
+    },
+    {
+      "id": "inst_8801",
+      "name": "Crystal Cascade",
+      "location": {
+        "lat": 40.7128,
+        "lng": -74.006,
+        "district": "Downtown"
+      },
+   
+... (truncated)
+[PASS]
+
+============================================================
+Test 28: Empty expand string
+Type: normal
+============================================================
+Request: {
+  "query": {
+    "expand": ""
+  },
+  "headers": {},
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 20,
+    "total": 7,
+    "totalPages": 1,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE",
+      "operationalState": "DEGRADED",
+      "degradationReason": "Power load exceeds threshold"
+    },
+    {
+      "id": "inst_8801",
+      "name": "Crystal Cascade",
+      "location": {
+        "lat": 40.7128,
+        "lng": -74.006,
+        "district": "Downtown"
+      },
+      "status": "ACTIVE",
+      "operationalState": "NORMAL"
+    },
+    {
+      "id": "inst_7654",
+      "name": "Light Echo",
+      "location": {
+        "lat": 40.6892,
+   
+... (truncated)
+[PASS]
+
+============================================================
+Test 29: Whitespace in expand string
+Type: edge
+============================================================
+Request: {
+  "query": {
+    "expand": "metrics , program , next_maintenance"
+  },
+  "headers": {},
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 20,
+    "total": 7,
+    "totalPages": 1,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE",
+      "operationalState": "DEGRADED",
+      "degradationReason": "Power load exceeds threshold",
+      "metrics": {
+        "healthScore": 72.0,
+        "avgInteractionPerHour": 184.0,
+        "currentPowerLoadKw": 3.4,
+        "lastFirmwareVersion": "2.7.1"
+      },
+      "program": {
+        "upcomingSlots": [
+          {
+            "start": "2025-11-17T10:00:00Z",
+            "end": "2025-11-17T10:15:00Z",
+            "title": "Morning Pulse
+... (truncated)
+[PASS]
+
+============================================================
+Test 30: Very large pageSize
+Type: edge
+============================================================
+Request: {
+  "query": {
+    "pageSize": 10000,
+    "expand": "metrics"
+  },
+  "headers": {},
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "page": 1,
+    "pageSize": 100,
+    "total": 7,
+    "totalPages": 1,
+    "truncated": false,
+    "queryExecutionMs": 0
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE",
+      "operationalState": "DEGRADED",
+      "degradationReason": "Power load exceeds threshold",
+      "metrics": {
+        "healthScore": 72.0,
+        "avgInteractionPerHour": 184.0,
+        "currentPowerLoadKw": 3.4,
+        "lastFirmwareVersion": "2.7.1"
+      }
+    },
+    {
+      "id": "inst_8801",
+      "name": "Crystal Cascade",
+      "location": {
+        "lat": 40.7128,
+        "lng": -74.006,
+        "district": "Downtown"
+      },
+  
+... (truncated)
+[PASS]
+
+============================================================
+TEST SUMMARY
+============================================================
+Total Tests: 30
+Passed: 30
+Failed: 0
+Overall Pass Rate: 100.0%
+Edge Case Pass Rate: 100.0%
+Malformed Input Pass Rate: 100.0%

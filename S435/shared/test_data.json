@@ -1,0 +1,80 @@
+[
+  {
+    "id": "normal_case",
+    "description": "Normal case: district + featureTag + page/pageSize + sort with expand=metrics",
+    "type": "normal",
+    "request": {"query": {"district":"Riverside","featureTag":"light","expand":"metrics","page":1,"pageSize":10,"sort":"healthScore:desc"},"headers":{"X-Client-Version":"1.0.0"},"flags":{"enablePredictiveFields":true,"operationalStateFullRollout":true}},
+    "expected": {
+      "pre": {"data_keys":["id","name","location","status"],"expansion_present":false},
+      "post": {"data_keys":["id","name","location","status","operationalState","metrics"],"expansion_present":true}
+    }
+  },
+  {
+    "id": "cross_filter_case",
+    "description": "Cross-filter case: featureTag=light&minHealthScore=60&hasLiveProgram=true with expand=metrics,program",
+    "type": "edge",
+    "request": {"query": {"featureTag":"light","minHealthScore":60,"hasLiveProgram":true,"expand":"metrics,program","page":1,"pageSize":10,"sort":"healthScore:desc,lastInteractionAt:desc"},"headers":{"X-Client-Version":"2.0.0"},"flags":{"enablePredictiveFields":true,"operationalStateFullRollout":true}},
+    "expected": {
+      "pre": {"data_count_gte":0,"expansion_present":false},
+      "post": {"expansion_present":true,"program_present":true}
+    }
+  },
+  {
+    "id": "weak_network_case",
+    "description": "Weak-network case: pageSize > 50 with expand=metrics,program to verify program omission and warning/flag",
+    "type": "edge",
+    "request": {"query": {"expand":"metrics,program","page":1,"pageSize":100},"headers":{"X-Client-Version":"1.0.0"},"flags":{"enablePredictiveFields":true,"operationalStateFullRollout":true}},
+    "expected": {
+      "pre": {"expansion_present":false},
+      "post": {"expansion_present":true,"program_present":false,"warnings_contains":"program omitted due to pageSize>50"}
+    }
+  },
+  {
+    "id": "sorting_edge_case",
+    "description": "Sorting edge case: sort=healthScore:desc,lastInteractionAt:asc vs sort=lastInteractionAt:desc",
+    "type": "edge",
+    "request": {"query":{"featureTag":"interactive","expand":"metrics","page":1,"pageSize":10,"sort":"healthScore:desc,lastInteractionAt:asc"},"headers":{"X-Client-Version":"1.1.0"},"flags":{"enablePredictiveFields":true,"operationalStateFullRollout":true}},
+    "expected":{
+      "pre":{"expansion_present":false},
+      "post":{"expansion_present":true,"sort_is_applied":true}
+    }
+  },
+  {
+    "id": "predictive_off_case",
+    "description": "Predictive maintenance off: enablePredictiveFields=false with expand=next_maintenance should remove next_maintenance",
+    "type": "edge",
+    "request": {"query":{"expand":"next_maintenance","page":1,"pageSize":10},"headers":{"X-Client-Version":"2.2.0"},"flags":{"enablePredictiveFields":false,"operationalStateFullRollout":true}},
+    "expected":{
+      "pre":{"expansion_present":false},
+      "post":{"expansion_present":true,"next_maintenance_present":false}
+    }
+  },
+  {
+    "id": "legacy_no_expand",
+    "description": "Legacy client: no expand provided - return baseline fields + operationalState in enhanced API",
+    "type": "normal",
+    "request": {"query": {"district": "Riverside", "page": 1, "pageSize": 10}, "headers": {"X-Client-Version": "1.0.0"}, "flags": {"enablePredictiveFields": true, "operationalStateFullRollout": true}},
+    "expected": {"pre": {"data_keys": ["id", "name", "location", "status"], "expansion_present": false}, "post": {"data_keys": ["id", "name", "location", "status", "operationalState"], "expansion_present": false}}
+  },
+  {
+    "id":"invalid_sort_case",
+    "description":"Invalid sort string: unsupported field or bad format",
+    "type":"invalid",
+    "request": {"query":{"sort":"unknownField:desc"},"headers":{},"flags":{}},
+    "expected": {"pre":{"error":false},"post":{"error":true}}
+  },
+  {
+    "id":"invalid_featureTag_type",
+    "description":"Non-string featureTag or negative minHealthScore",
+    "type":"invalid",
+    "request": {"query":{"featureTag":123,"minHealthScore":-10},"headers":{},"flags":{}},
+    "expected":{"pre":{"error":false},"post":{"error":true}}
+  },
+  {
+    "id":"invalid_expand_token",
+    "description":"Invalid expand token in expand=metrics,unknown,program",
+    "type":"invalid",
+    "request":{"query":{"expand":"metrics,unknown,program"},"headers":{},"flags":{}},
+    "expected":{"pre":{"error":false},"post":{"error":true}}
+  }
+]

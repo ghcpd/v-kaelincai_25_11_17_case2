@@ -1,0 +1,357 @@
+[
+  {
+    "name": "basic_backward_compatibility",
+    "classification": "normal",
+    "description": "Legacy clients pull first page without expansions and expect baseline shape.",
+    "systemState": {
+      "dataset": "Static fixtures from src/data_sources.py",
+      "notes": "No filters applied."
+    },
+    "request": {
+      "query": {
+        "page": 1,
+        "pageSize": 10
+      },
+      "headers": {
+        "X-Client-Version": "1.0.0"
+      },
+      "flags": {
+        "enablePredictiveFields": true,
+        "operationalStateFullRollout": true
+      }
+    },
+    "expectations": {
+      "pre": {
+        "expectSuccess": true,
+        "expectedCount": 5,
+        "expectedFields": ["id", "name", "location", "status"],
+        "forbiddenFields": ["metrics", "program", "next_maintenance", "operationalState"],
+        "notes": "Baseline API only returns classic payload."
+      },
+      "post": {
+        "expectSuccess": true,
+        "expectedCount": 5,
+        "expectedFields": ["id", "name", "location", "status", "operationalState"],
+        "forbiddenFields": ["metrics", "program", "next_maintenance"],
+        "expectOperationalState": true,
+        "notes": "Enhanced API keeps backward-compatible shape plus operationalState."
+      }
+    }
+  },
+  {
+    "name": "cross_filter_metrics_program",
+    "classification": "normal",
+    "description": "Filter on Riverside lights with live programs and expand metrics+program.",
+    "systemState": {
+      "dataset": "Riverside installations inst_1001 and inst_1004 have light features.",
+      "notes": "Health scores: 72 and 81 respectively."
+    },
+    "request": {
+      "query": {
+        "district": "Riverside",
+        "featureTag": "light",
+        "minHealthScore": 60,
+        "hasLiveProgram": true,
+        "page": 1,
+        "pageSize": 5,
+        "expand": "metrics,program"
+      },
+      "headers": {
+        "X-Client-Version": "1.0.0"
+      },
+      "flags": {
+        "enablePredictiveFields": true,
+        "operationalStateFullRollout": true
+      }
+    },
+    "expectations": {
+      "pre": {
+        "expectSuccess": true,
+        "expectedCount": 5,
+        "expectedFields": ["id", "name", "location", "status"],
+        "forbiddenFields": ["metrics", "program", "next_maintenance", "operationalState"],
+        "notes": "Filters ignored pre-change."
+      },
+      "post": {
+        "expectSuccess": true,
+        "expectedCount": 2,
+        "expectedIds": ["inst_1001", "inst_1004"],
+        "expectMetrics": true,
+        "expectProgram": true,
+        "expectOperationalState": true
+      }
+    }
+  },
+  {
+    "name": "weak_network_program_omission",
+    "classification": "edge",
+    "description": "Large page size triggers automatic program omission.",
+    "systemState": {
+      "dataset": "Same fixtures; weak-network guard should trigger.",
+      "notes": "All installations requested at once."
+    },
+    "request": {
+      "query": {
+        "page": 1,
+        "pageSize": 60,
+        "expand": "metrics,program"
+      },
+      "headers": {
+        "X-Client-Version": "lite-0.9"
+      },
+      "flags": {
+        "enablePredictiveFields": true,
+        "operationalStateFullRollout": true
+      }
+    },
+    "expectations": {
+      "pre": {
+        "expectSuccess": true,
+        "expectedCount": 5,
+        "expectedFields": ["id", "name", "location", "status"],
+        "forbiddenFields": ["metrics", "program", "next_maintenance", "operationalState"]
+      },
+      "post": {
+        "expectSuccess": true,
+        "expectedCount": 5,
+        "expectMetrics": true,
+        "expectProgram": false,
+        "expectProgramOmittedFlag": true,
+        "expectedWarningSubstrings": ["Program expansion omitted"],
+        "notes": "Program expansion should be downgraded for weak networks."
+      }
+    }
+  },
+  {
+    "name": "sorting_multi_field",
+    "classification": "edge",
+    "description": "Validate deterministic ordering by healthScore desc then lastInteraction asc.",
+    "systemState": {
+      "dataset": "Health scores descending: inst_1002 > inst_1004 > inst_1001 > inst_1005 > inst_1003."
+    },
+    "request": {
+      "query": {
+        "sort": "healthScore:desc,lastInteractionAt:asc",
+        "page": 1,
+        "pageSize": 5,
+        "expand": "metrics"
+      },
+      "headers": {
+        "X-Client-Version": "1.0.0"
+      },
+      "flags": {
+        "enablePredictiveFields": true,
+        "operationalStateFullRollout": true
+      }
+    },
+    "expectations": {
+      "pre": {
+        "expectSuccess": true,
+        "expectedCount": 5,
+        "forbiddenFields": ["metrics", "program", "next_maintenance", "operationalState"]
+      },
+      "post": {
+        "expectSuccess": true,
+        "expectedCount": 5,
+        "expectedIds": ["inst_1002", "inst_1004", "inst_1001"],
+        "expectMetrics": true
+      }
+    }
+  },
+  {
+    "name": "sorting_last_interaction_desc",
+    "classification": "edge",
+    "description": "Single-field sort by last interaction timestamp.",
+    "systemState": {
+      "dataset": "Latest interaction at 2025-11-17T09:15Z for inst_1001."
+    },
+    "request": {
+      "query": {
+        "sort": "lastInteractionAt:desc",
+        "page": 1,
+        "pageSize": 3
+      },
+      "headers": {
+        "X-Client-Version": "1.0.0"
+      },
+      "flags": {
+        "enablePredictiveFields": true,
+        "operationalStateFullRollout": true
+      }
+    },
+    "expectations": {
+      "pre": {
+        "expectSuccess": true,
+        "expectedCount": 3
+      },
+      "post": {
+        "expectSuccess": true,
+        "expectedCount": 3,
+        "expectedIds": ["inst_1001"],
+        "expectOperationalState": true
+      }
+    }
+  },
+  {
+    "name": "predictive_flag_disabled",
+    "classification": "edge",
+    "description": "Explicitly disable predictive maintenance expansion.",
+    "systemState": {
+      "dataset": "Predictive table populated for inst_1001 and inst_1003."
+    },
+    "request": {
+      "query": {
+        "expand": "next_maintenance",
+        "page": 1,
+        "pageSize": 5
+      },
+      "headers": {
+        "X-Client-Version": "1.1.0"
+      },
+      "flags": {
+        "enablePredictiveFields": false,
+        "operationalStateFullRollout": true
+      }
+    },
+    "expectations": {
+      "pre": {
+        "expectSuccess": true,
+        "expectedCount": 5,
+        "forbiddenFields": ["metrics", "program", "next_maintenance", "operationalState"]
+      },
+      "post": {
+        "expectSuccess": true,
+        "expectedCount": 5,
+        "expectNextMaintenance": false,
+        "expectedWarningSubstrings": ["Predictive fields disabled"]
+      }
+    }
+  },
+  {
+    "name": "full_expansion_interactive",
+    "classification": "normal",
+    "description": "Interactive installations request metrics, program, and predictive maintenance.",
+    "systemState": {
+      "dataset": "Interactive ids: inst_1001, inst_1003, inst_1005."
+    },
+    "request": {
+      "query": {
+        "featureTag": "interactive",
+        "expand": "metrics,program,next_maintenance",
+        "pageSize": 10
+      },
+      "headers": {
+        "X-Client-Version": "2.0.0"
+      },
+      "flags": {
+        "enablePredictiveFields": true,
+        "operationalStateFullRollout": true
+      }
+    },
+    "expectations": {
+      "pre": {
+        "expectSuccess": true,
+        "expectedCount": 5,
+        "forbiddenFields": ["metrics", "program", "next_maintenance", "operationalState"]
+      },
+      "post": {
+        "expectSuccess": true,
+        "expectedCount": 3,
+        "expectMetrics": true,
+        "expectProgram": true,
+        "expectOperationalState": true,
+        "expectCriticalHasReason": true
+      }
+    }
+  },
+  {
+    "name": "invalid_sort_field",
+    "classification": "invalid",
+    "description": "More than two sort directives should be rejected.",
+    "systemState": {
+      "dataset": "N/A"
+    },
+    "request": {
+      "query": {
+        "sort": "healthScore:desc,lastInteractionAt:desc,name:asc"
+      },
+      "headers": {
+        "X-Client-Version": "1.0.0"
+      },
+      "flags": {
+        "enablePredictiveFields": true,
+        "operationalStateFullRollout": true
+      }
+    },
+    "expectations": {
+      "pre": {
+        "expectSuccess": true,
+        "expectedCount": 5
+      },
+      "post": {
+        "expectSuccess": false,
+        "expectedErrorCode": "INVALID_SORT"
+      }
+    }
+  },
+  {
+    "name": "invalid_expand_token",
+    "classification": "invalid",
+    "description": "Unknown expansion key should cause a validation error.",
+    "systemState": {
+      "dataset": "N/A"
+    },
+    "request": {
+      "query": {
+        "expand": "metrics,unknown,program"
+      },
+      "headers": {
+        "X-Client-Version": "1.0.0"
+      },
+      "flags": {
+        "enablePredictiveFields": true,
+        "operationalStateFullRollout": true
+      }
+    },
+    "expectations": {
+      "pre": {
+        "expectSuccess": true,
+        "expectedCount": 5
+      },
+      "post": {
+        "expectSuccess": false,
+        "expectedErrorCode": "INVALID_EXPAND"
+      }
+    }
+  },
+  {
+    "name": "invalid_min_health_score",
+    "classification": "invalid",
+    "description": "Negative minHealthScore should be rejected.",
+    "systemState": {
+      "dataset": "N/A"
+    },
+    "request": {
+      "query": {
+        "minHealthScore": -5
+      },
+      "headers": {
+        "X-Client-Version": "1.0.0"
+      },
+      "flags": {
+        "enablePredictiveFields": true,
+        "operationalStateFullRollout": true
+      }
+    },
+    "expectations": {
+      "pre": {
+        "expectSuccess": true,
+        "expectedCount": 5
+      },
+      "post": {
+        "expectSuccess": false,
+        "expectedErrorCode": "INVALID_FILTER"
+      }
+    }
+  }
+]

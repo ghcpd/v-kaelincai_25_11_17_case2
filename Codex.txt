@@ -1,0 +1,16 @@
+Implementation
+
+Baseline project now exposes a clean snapshot handler with pagination metadata and warnings for out‑of‑range pages while still limiting payloads to id/name/location/status (Project_A_BaselineInstallations/src/api.py:21, Project_A_BaselineInstallations/src/data_sources.py:1).
+Enhanced project adds the full validation pipeline: strict expand/sort parsing, composable filters, metrics/program/next_maintenance expansions, weak-network downgrading, and feature-flag driven operational state handling (Project_B_EnhancedInstallations/src/api.py:61, Project_B_EnhancedInstallations/src/api.py:85, Project_B_EnhancedInstallations/src/api.py:174, Project_B_EnhancedInstallations/src/api.py:228).
+Shared artifacts cover declarative scenarios plus automation for reporting: test_data.json encodes the required normal/edge/invalid flows, both projects execute them via tests/run_cases.py, and run_all.sh + compare_results.py package outcomes and comparison insights for results/ and compare_report.md, while README documents setup, feature flags, pitfalls, and limitations (test_data.json:1, Project_A_BaselineInstallations/tests/run_cases.py:1, Project_B_EnhancedInstallations/tests/run_cases.py:1, run_all.sh:1, compare_results.py:1, README.md:1).
+Tests
+
+Project_A_BaselineInstallations\.venv\Scripts\python.exe -m pytest -q Project_A_BaselineInstallations\tests
+Project_A_BaselineInstallations\.venv\Scripts\python.exe Project_A_BaselineInstallations\tests\run_cases.py
+Project_B_EnhancedInstallations\.venv\Scripts\python.exe -m pytest -q Project_B_EnhancedInstallations\tests
+Project_B_EnhancedInstallations\.venv\Scripts\python.exe Project_B_EnhancedInstallations\tests\run_cases.py
+python compare_results.py
+(WSL/bash isn’t available here, so I couldn’t execute run_all.sh; the commands above reproduce everything run_all would perform, and artifacts are already staged under results/.)
+Next steps
+
+Run bash run_all.sh on a machine with bash support to recreate the full pipeline end-to-end if desired (copies artifacts and regenerates compare_report.md).

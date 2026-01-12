@@ -1,0 +1,51 @@
+
+============================================================
+Test 1: Baseline - All installations
+Type: normal
+============================================================
+Request: {
+  "query": {},
+  "headers": {
+    "X-Client-Version": "1.0.0"
+  },
+  "flags": {}
+}
+Response: {
+  "meta": {
+    "total": 5,
+    "queryExecutionMs": 10
+  },
+  "data": [
+    {
+      "id": "inst_9042",
+      "name": "Aurora Ribbon",
+      "location": {
+        "lat": 40.1242,
+        "lng": -74.1231,
+        "district": "Riverside"
+      },
+      "status": "ACTIVE"
+    },
+    {
+      "id": "inst_8801",
+      "name": "Crystal Cascade",
+      "location": {
+        "lat": 40.7128,
+        "lng": -74.006,
+        "district": "Downtown"
+      },
+      "status": "ACTIVE"
+    },
+    {
+      "id": ...
+[PASS]
+
+============================================================
+TEST SUMMARY
+============================================================
+Total Tests: 1
+Passed: 1
+Failed: 0
+Overall Pass Rate: 100.0%
+Edge Case Pass Rate: 0.0%
+Malformed Input Pass Rate: 0.0%

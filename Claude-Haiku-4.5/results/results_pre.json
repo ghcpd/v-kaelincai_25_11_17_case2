@@ -1,0 +1,22 @@
+{
+  "project": "Project A - Baseline",
+  "timestamp": 1763348318.1595778,
+  "total_tests": 1,
+  "passed": 1,
+  "failed": 0,
+  "edge_case_tests": 0,
+  "edge_case_passed": 0,
+  "malformed_input_tests": 0,
+  "malformed_input_passed": 0,
+  "test_results": [
+    {
+      "name": "Baseline - All installations",
+      "type": "normal",
+      "passed": true,
+      "errors": []
+    }
+  ],
+  "edge_case_pass_rate": 0,
+  "malformed_input_pass_rate": 0,
+  "overall_pass_rate": 1.0
+}

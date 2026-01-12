@@ -1,0 +1,522 @@
+{
+  "test_cases": [
+    {
+      "id": 1,
+      "name": "Baseline - All installations",
+      "case_type": "normal",
+      "applies_to_baseline": true,
+      "description": "Standard list retrieval with basic fields (backward-compatible behavior)",
+      "request": {
+        "query": {},
+        "headers": {"X-Client-Version": "1.0.0"},
+        "flags": {}
+      },
+      "expected_data_count": 5,
+      "expected_fields": ["id", "name", "location", "status"],
+      "should_have_no_expansions": true
+    },
+    {
+      "id": 2,
+      "name": "Enhanced - All installations with metrics",
+      "case_type": "normal",
+      "applies_to_baseline": false,
+      "description": "Standard list retrieval with metrics expansion",
+      "request": {
+        "query": {
+          "expand": "metrics"
+        },
+        "headers": {"X-Client-Version": "2.0.0"},
+        "flags": {"enablePredictiveFields": true, "operationalStateFullRollout": true}
+      },
+      "expected_data_count": 7,
+      "expected_fields": ["id", "name", "location", "status", "operationalState", "metrics"],
+      "expected_expansions": ["metrics"]
+    },
+    {
+      "id": 3,
+      "name": "Filter by featureTag=light",
+      "case_type": "filter",
+      "applies_to_baseline": false,
+      "description": "Filtered query for installations with light feature tag",
+      "request": {
+        "query": {
+          "featureTag": "light",
+          "expand": "metrics"
+        },
+        "headers": {},
+        "flags": {}
+      },
+      "expected_data_count": 4,
+      "expected_fields": ["id", "name", "operationalState", "metrics"],
+      "filter_validation": {
+        "field": "featureTag",
+        "value": "light"
+      }
+    },
+    {
+      "id": 4,
+      "name": "Filter by district=Riverside",
+      "case_type": "filter",
+      "applies_to_baseline": false,
+      "description": "Filtered query for installations in Riverside district",
+      "request": {
+        "query": {
+          "district": "Riverside",
+          "expand": "metrics"
+        },
+        "headers": {},
+        "flags": {}
+      },
+      "expected_data_count": 1,
+      "expected_fields": ["id", "name", "location"]
+    },
+    {
+      "id": 5,
+      "name": "Cross-filter: light + minHealthScore=60",
+      "case_type": "filter",
+      "applies_to_baseline": false,
+      "description": "Combined filter for featureTag + health threshold",
+      "request": {
+        "query": {
+          "featureTag": "light",
+          "minHealthScore": 60,
+          "expand": "metrics,program"
+        },
+        "headers": {},
+        "flags": {}
+      },
+      "expected_data_count": 3,
+      "filter_validation": {
+        "field": "featureTag",
+        "value": "light",
+        "combined_with": "minHealthScore >= 60"
+      }
+    },
+    {
+      "id": 6,
+      "name": "Filter hasLiveProgram=true",
+      "case_type": "filter",
+      "applies_to_baseline": false,
+      "description": "Filter installations with upcoming program slots",
+      "request": {
+        "query": {
+          "hasLiveProgram": true,
+          "expand": "program"
+        },
+        "headers": {},
+        "flags": {}
+      },
+      "expected_data_count": 4,
+      "expected_expansions": ["program"]
+    },
+    {
+      "id": 7,
+      "name": "Pagination: page=1, pageSize=2",
+      "case_type": "normal",
+      "applies_to_baseline": false,
+      "description": "Basic pagination with 2 items per page",
+      "request": {
+        "query": {
+          "page": 1,
+          "pageSize": 2,
+          "expand": "metrics"
+        },
+        "headers": {},
+        "flags": {}
+      },
+      "expected_pagination": {
+        "page": 1,
+        "pageSize": 2,
+        "total": 7,
+        "totalPages": 4
+      }
+    },
+    {
+      "id": 8,
+      "name": "Pagination: page=3, pageSize=2",
+      "case_type": "normal",
+      "applies_to_baseline": false,
+      "description": "Pagination page boundary test",
+      "request": {
+        "query": {
+          "page": 3,
+          "pageSize": 2
+        },
+        "headers": {},
+        "flags": {}
+      },
+      "expected_pagination": {
+        "page": 3,
+        "pageSize": 2
+      }
+    },
+    {
+      "id": 9,
+      "name": "Sort by healthScore:desc",
+      "case_type": "sort",
+      "applies_to_baseline": false,
+      "description": "Single-field sort in descending order",
+      "request": {
+        "query": {
+          "sort": "healthScore:desc",
+          "expand": "metrics"
+        },
+        "headers": {},
+        "flags": {}
+      },
+      "expected_sort_order": {
+        "field": "healthScore",
+        "direction": "desc"
+      }
+    },
+    {
+      "id": 10,
+      "name": "Sort by healthScore:asc,avgInteractionPerHour:desc",
+      "case_type": "sort",
+      "applies_to_baseline": false,
+      "description": "Multi-field sort with mixed directions",
+      "request": {
+        "query": {
+          "sort": "healthScore:asc,avgInteractionPerHour:desc",
+          "expand": "metrics"
+        },
+        "headers": {},
+        "flags": {}
+      },
+      "expected_sort_fields": 2,
+      "expected_max_sort_fields": 2
+    },
+    {
+      "id": 11,
+      "name": "Sort with >2 fields (invalid)",
+      "case_type": "edge",
+      "applies_to_baseline": false,
+      "description": "Sort string with >2 fields should be rejected or truncated",
+      "request": {
+        "query": {
+          "sort": "healthScore:desc,lastInteractionAt:asc,id:asc"
+        },
+        "headers": {},
+        "flags": {}
+      },
+      "should_have_warnings": true,
+      "expected_warnings_contain": ["Sort limit", "exceeded"]
+    },
+    {
+      "id": 12,
+      "name": "Weak-network: pageSize=60, expand=program",
+      "case_type": "weak_network",
+      "applies_to_baseline": false,
+      "description": "pageSize > 50 should omit program expansion and set truncated=true",
+      "request": {
+        "query": {
+          "pageSize": 60,
+          "expand": "metrics,program"
+        },
+        "headers": {},
+        "flags": {}
+      },
+      "expected_truncated": true,
+      "should_omit_program": true,
+      "should_include_metrics": true
+    },
+    {
+      "id": 13,
+      "name": "Weak-network: pageSize=51 with metrics",
+      "case_type": "weak_network",
+      "applies_to_baseline": false,
+      "description": "pageSize=51 triggers weak-network optimization for program",
+      "request": {
+        "query": {
+          "pageSize": 51,
+          "expand": "metrics,program"
+        },
+        "headers": {},
+        "flags": {}
+      },
+      "expected_truncated": true
+    },
+    {
+      "id": 14,
+      "name": "Expand: metrics,program,next_maintenance",
+      "case_type": "normal",
+      "applies_to_baseline": false,
+      "description": "All three expansions requested",
+      "request": {
+        "query": {
+          "expand": "metrics,program,next_maintenance",
+          "pageSize": 10
+        },
+        "headers": {},
+        "flags": {"enablePredictiveFields": true}
+      },
+      "expected_expansions": ["metrics", "program", "next_maintenance"]
+    },
+    {
+      "id": 15,
+      "name": "Predictive fields disabled",
+      "case_type": "edge",
+      "applies_to_baseline": false,
+      "description": "enablePredictiveFields=false should omit next_maintenance without error",
+      "request": {
+        "query": {
+          "expand": "metrics,program,next_maintenance"
+        },
+        "headers": {},
+        "flags": {"enablePredictiveFields": false}
+      },
+      "should_omit_next_maintenance": true,
+      "should_not_have_error": true
+    },
+    {
+      "id": 16,
+      "name": "Backward compatibility: no expand",
+      "case_type": "backward_compat",
+      "applies_to_baseline": false,
+      "description": "Requests without expand should return baseline fields + operationalState only",
+      "request": {
+        "query": {
+          "page": 1,
+          "pageSize": 10
+        },
+        "headers": {"X-Client-Version": "1.0.0"},
+        "flags": {}
+      },
+      "should_omit_metrics": true,
+      "should_omit_program": true,
+      "should_omit_next_maintenance": true,
+      "should_have_operational_state": true
+    },
+    {
+      "id": 17,
+      "name": "operationalState=CRITICAL with degradationReason",
+      "case_type": "edge",
+      "applies_to_baseline": false,
+      "description": "CRITICAL state must always have non-empty degradationReason",
+      "request": {
+        "query": {
+          "featureTag": "interactive",
+          "expand": "metrics"
+        },
+        "headers": {},
+        "flags": {}
+      },
+      "validate_critical_state": true
+    },
+    {
+      "id": 18,
+      "name": "Invalid sort field",
+      "case_type": "malformed",
+      "applies_to_baseline": false,
+      "description": "Invalid sort field name should trigger warning, not crash",
+      "request": {
+        "query": {
+          "sort": "invalidField:desc"
+        },
+        "headers": {},
+        "flags": {}
+      },
+      "should_have_warnings": true,
+      "should_not_crash": true
+    },
+    {
+      "id": 19,
+      "name": "Invalid sort format",
+      "case_type": "malformed",
+      "applies_to_baseline": false,
+      "description": "Malformed sort string without colon",
+      "request": {
+        "query": {
+          "sort": "healthScore"
+        },
+        "headers": {},
+        "flags": {}
+      },
+      "should_have_warnings": true
+    },
+    {
+      "id": 20,
+      "name": "Non-string featureTag",
+      "case_type": "malformed",
+      "applies_to_baseline": false,
+      "description": "featureTag as number should be handled gracefully",
+      "request": {
+        "query": {
+          "featureTag": 123
+        },
+        "headers": {},
+        "flags": {}
+      },
+      "should_have_warnings": true,
+      "should_not_crash": true
+    },
+    {
+      "id": 21,
+      "name": "Negative minHealthScore",
+      "case_type": "malformed",
+      "applies_to_baseline": false,
+      "description": "Negative health score should be rejected",
+      "request": {
+        "query": {
+          "minHealthScore": -10
+        },
+        "headers": {},
+        "flags": {}
+      },
+      "should_have_warnings": true
+    },
+    {
+      "id": 22,
+      "name": "Invalid expand token",
+      "case_type": "malformed",
+      "applies_to_baseline": false,
+      "description": "Unknown expansion token should trigger warning",
+      "request": {
+        "query": {
+          "expand": "metrics,unknown,program"
+        },
+        "headers": {},
+        "flags": {}
+      },
+      "should_have_warnings": true,
+      "should_still_expand_valid": true
+    },
+    {
+      "id": 23,
+      "name": "Page out of range",
+      "case_type": "edge",
+      "applies_to_baseline": false,
+      "description": "Page number > totalPages should be handled gracefully",
+      "request": {
+        "query": {
+          "page": 999,
+          "pageSize": 10
+        },
+        "headers": {},
+        "flags": {}
+      },
+      "should_have_warnings": true
+    },
+    {
+      "id": 24,
+      "name": "Zero pageSize",
+      "case_type": "malformed",
+      "applies_to_baseline": false,
+      "description": "pageSize=0 should be adjusted to minimum",
+      "request": {
+        "query": {
+          "pageSize": 0,
+          "page": 1
+        },
+        "headers": {},
+        "flags": {}
+      },
+      "should_have_warnings": true
+    },
+    {
+      "id": 25,
+      "name": "Negative page number",
+      "case_type": "malformed",
+      "applies_to_baseline": false,
+      "description": "Negative page should be reset to 1",
+      "request": {
+        "query": {
+          "page": -5,
+          "pageSize": 10
+        },
+        "headers": {},
+        "flags": {}
+      },
+      "should_have_warnings": true,
+      "expected_page": 1
+    },
+    {
+      "id": 26,
+      "name": "Complex query: multiple filters + sort + expand + pagination",
+      "case_type": "normal",
+      "applies_to_baseline": false,
+      "description": "Complex real-world query combining all features",
+      "request": {
+        "query": {
+          "district": "Downtown",
+          "featureTag": "light",
+          "minHealthScore": 70,
+          "hasLiveProgram": true,
+          "sort": "healthScore:desc,avgInteractionPerHour:asc",
+          "expand": "metrics,program",
+          "page": 1,
+          "pageSize": 10
+        },
+        "headers": {"X-Client-Version": "2.0.0"},
+        "flags": {"enablePredictiveFields": true}
+      },
+      "should_apply_all_filters": true,
+      "should_apply_sort": true,
+      "should_apply_pagination": true
+    },
+    {
+      "id": 27,
+      "name": "Case sensitivity: featureTag=LIGHT vs light",
+      "case_type": "edge",
+      "applies_to_baseline": false,
+      "description": "featureTag filter should be case-insensitive",
+      "request": {
+        "query": {
+          "featureTag": "LIGHT",
+          "expand": "metrics"
+        },
+        "headers": {},
+        "flags": {}
+      },
+      "expected_case_handling": "case_insensitive"
+    },
+    {
+      "id": 28,
+      "name": "Empty expand string",
+      "case_type": "normal",
+      "applies_to_baseline": false,
+      "description": "Empty expand string should behave like no expand",
+      "request": {
+        "query": {
+          "expand": ""
+        },
+        "headers": {},
+        "flags": {}
+      },
+      "should_omit_metrics": true,
+      "should_omit_program": true
+    },
+    {
+      "id": 29,
+      "name": "Whitespace in expand string",
+      "case_type": "edge",
+      "applies_to_baseline": false,
+      "description": "Whitespace in expand string should be trimmed",
+      "request": {
+        "query": {
+          "expand": "metrics , program , next_maintenance"
+        },
+        "headers": {},
+        "flags": {}
+      },
+      "should_handle_whitespace": true
+    },
+    {
+      "id": 30,
+      "name": "Very large pageSize",
+      "case_type": "edge",
+      "applies_to_baseline": false,
+      "description": "pageSize > maxPageSize should be clamped",
+      "request": {
+        "query": {
+          "pageSize": 10000,
+          "expand": "metrics"
+        },
+        "headers": {},
+        "flags": {}
+      },
+      "should_have_warnings": true,
+      "expected_max_page_size": 100
+    }
+  ]
+}

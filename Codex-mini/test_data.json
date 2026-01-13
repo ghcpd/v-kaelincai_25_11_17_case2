@@ -1,0 +1,226 @@
+{
+  "cases": [
+    {
+      "name": "Normal retrieval with metrics expand",
+      "classification": "normal",
+      "projects": ["enhanced"],
+      "request": {
+        "query": {
+          "district": "Riverside",
+          "featureTag": "light",
+          "expand": "metrics",
+          "page": 1,
+          "pageSize": 10,
+          "sort": "healthScore:desc,lastInteractionAt:desc"
+        },
+        "headers": {
+          "X-Client-Version": "1.0.0"
+        },
+        "flags": {
+          "enablePredictiveFields": true,
+          "operationalStateFullRollout": true
+        }
+      },
+      "initial_state": "Dataset includes five enriched installations across Riverside, Harbor, and Market with precomputed health metrics.",
+      "expected": {
+        "min_data_items": 1,
+        "required_expansions": ["metrics"],
+        "forbidden_expansions": ["program", "next_maintenance"]
+      }
+    },
+    {
+      "name": "Cross-filter with program schedules",
+      "classification": "normal",
+      "projects": ["enhanced"],
+      "request": {
+        "query": {
+          "featureTag": "light",
+          "minHealthScore": 60,
+          "hasLiveProgram": true,
+          "expand": "metrics,program",
+          "sort": "healthScore:desc",
+          "page": 1,
+          "pageSize": 5
+        },
+        "flags": {
+          "enablePredictiveFields": true,
+          "operationalStateFullRollout": true
+        }
+      },
+      "initial_state": "Installation catalog has tags, health scores, and schedule data per site.",
+      "expected": {
+        "min_data_items": 1,
+        "required_expansions": ["metrics", "program"],
+        "expected_order": ["inst_9042"]
+      }
+    },
+    {
+      "name": "Weak-network program expansion drop",
+      "classification": "edge",
+      "projects": ["enhanced"],
+      "request": {
+        "query": {
+          "expand": "metrics,program",
+          "page": 1,
+          "pageSize": 60
+        },
+        "flags": {
+          "operationalStateFullRollout": true
+        }
+      },
+      "initial_state": "Large pageSize on weak networks should disable heavy program payloads while still returning metrics.",
+      "expected": {
+        "required_expansions": ["metrics"],
+        "forbidden_expansions": ["program"],
+        "warnings_contains": ["program expansion omitted"],
+        "pagination": {
+          "page": 1,
+          "pageSize": 60
+        }
+      }
+    },
+    {
+      "name": "Multi-field sorting order",
+      "classification": "edge",
+      "projects": ["enhanced"],
+      "request": {
+        "query": {
+          "expand": "metrics",
+          "sort": "healthScore:desc,lastInteractionAt:asc",
+          "page": 1,
+          "pageSize": 3
+        },
+        "flags": {
+          "operationalStateFullRollout": true
+        }
+      },
+      "initial_state": "Health score ordering with deterministic tie-breaking by last interaction timestamp.",
+      "expected": {
+        "required_expansions": ["metrics"],
+        "expected_order": ["inst_7765", "inst_8741"]
+      }
+    },
+    {
+      "name": "Single-field sort for recent interactions",
+      "classification": "edge",
+      "projects": ["enhanced"],
+      "request": {
+        "query": {
+          "expand": "metrics",
+          "sort": "lastInteractionAt:desc",
+          "page": 1,
+          "pageSize": 3
+        },
+        "flags": {
+          "operationalStateFullRollout": true
+        }
+      },
+      "initial_state": "Recent interactions should surface Market pulses before Riverside ribbons.",
+      "expected": {
+        "required_expansions": ["metrics"],
+        "expected_order": ["inst_7765", "inst_9042"]
+      }
+    },
+    {
+      "name": "Predictive fields disabled via flag",
+      "classification": "edge",
+      "projects": ["enhanced"],
+      "request": {
+        "query": {
+          "expand": "next_maintenance",
+          "page": 1,
+          "pageSize": 5
+        },
+        "flags": {
+          "enablePredictiveFields": false,
+          "operationalStateFullRollout": true
+        }
+      },
+      "initial_state": "Predictive maintenance toggles should suppress next_maintenance payloads cleanly.",
+      "expected": {
+        "forbidden_expansions": ["next_maintenance"],
+        "warnings_contains": ["predictive flag"]
+      }
+    },
+    {
+      "name": "Invalid sort parameter",
+      "classification": "invalid",
+      "projects": ["enhanced"],
+      "request": {
+        "query": {
+          "sort": "unsupportedField:desc,lastInteractionAt:asc"
+        }
+      },
+      "initial_state": "Malformed sort strings are rejected before data access.",
+      "expected": {
+        "error_contains": "Unsupported sort field"
+      }
+    },
+    {
+      "name": "Invalid filters reject payload",
+      "classification": "invalid",
+      "projects": ["enhanced"],
+      "request": {
+        "query": {
+          "featureTag": 123,
+          "minHealthScore": -10
+        }
+      },
+      "initial_state": "Type-checked filters guard against non-string tags and negative health scores.",
+      "expected": {
+        "error_contains": "minHealthScore must be a non-negative number"
+      }
+    },
+    {
+      "name": "Invalid expansion input handling",
+      "classification": "invalid",
+      "projects": ["enhanced"],
+      "request": {
+        "query": {
+          "expand": "metrics,unknown,program"
+        }
+      },
+      "initial_state": "Expansion tokens must be whitelisted to avoid injection surfaces.",
+      "expected": {
+        "error_contains": "Unsupported expansion 'unknown'"
+      }
+    },
+    {
+      "name": "Backward compatibility no expand",
+      "classification": "normal",
+      "projects": ["enhanced"],
+      "request": {
+        "query": {
+          "district": "Harbor"
+        },
+        "flags": {
+          "operationalStateFullRollout": true
+        }
+      },
+      "initial_state": "Legacy clients expect base fields even when no explicit expansions are requested.",
+      "expected": {
+        "required_fields": ["id", "name", "location", "status", "operationalState"],
+        "forbidden_expansions": ["metrics", "program", "next_maintenance"]
+      }
+    },
+    {
+      "name": "Baseline simple retrieval",
+      "classification": "normal",
+      "projects": ["baseline"],
+      "request": {
+        "query": {
+          "district": "Harbor"
+        }
+      },
+      "initial_state": "Baseline dataset comprises three installations with id, name, location, and status.",
+      "expected": {
+        "min_data_items": 3,
+        "required_fields": ["id", "name", "location", "status"],
+        "forbidden_expansions": ["metrics", "program", "next_maintenance"],
+        "pagination": {
+          "page": 1
+        }
+      }
+    }
+  ]
+}

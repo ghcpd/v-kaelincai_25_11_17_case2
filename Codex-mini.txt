@@ -1,0 +1,15 @@
+Summary
+
+The baseline handler remains a deterministic static list, so legacy clients still see only id, name, location, and status plus very basic metadata; see Project_A_BaselineInstallations/handler.py (line 1) for the implementation that backs results/results_pre.json.
+The enhanced handler (Project_B_EnhancedInstallations/handler.py (line 143)) now parses filters/sorts/expansions, enforces the two-sort-field max, conditionally adds metrics/program/next_maintenance, drops large program payloads, and honours predictive and operational-state flags; its data stubs live in Project_B_EnhancedInstallations/data.py (line 1), giving repeatable health, program, and maintenance rows.
+Both projects share the curated scenario runner (test_runner_shared.py (line 1)) that pulls the 11 cases defined in test_data.json (line 1), writes per-suite results_*/log_*, and feeds the README (README.md (line 1)) plus compare_report.md (line 1). The run_all.sh (line 1) script still exists to orchestrate setup+tests on systems with Bash, but here bash tries to invoke the Windows Subsystem for Linux installer, so I executed the underlying Python commands manually and copied results/results_pre.json (line 1)/results/results_post.json (line 1) plus logs into the root results/ directory.
+Testing
+
+python Project_A_BaselineInstallations/tests/run_tests.py
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest Project_A_BaselineInstallations/tests/test_handler.py
+python Project_B_EnhancedInstallations/tests/run_tests.py
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest Project_B_EnhancedInstallations/tests/test_unit.py
+Next Steps
+
+Once you have a Bash/WSL environment available, run bash run_all.sh (line 1) to recreate the aggregated /results log artifacts and compare_report.md (line 1) automatically (the current shell proxy tries to install WSL, so I kept to direct Python commands here).
+Review the aggregated outputs in results/results_pre.json (line 1), results/results_post.json (line 1), and compare_report.md (line 1) for the per-case status, edge/malformed coverage, and behavioral deltas between the two projects.

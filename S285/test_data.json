@@ -1,0 +1,66 @@
+[
+  {
+    "name": "normal_case_metrics",
+    "query": {"district":"Riverside","featureTag":"light","expand":"metrics","page":1,"pageSize":10,"sort":"healthScore:desc"},
+    "headers":{},
+    "flags":{"enablePredictiveFields":true,"operationalStateFullRollout":true},
+    "type":"normal",
+    "expected":{"minItems":1, "hasMetrics":true}
+  },
+  {
+    "name":"cross_filter_metrics_program",
+    "query":{"featureTag":"light","minHealthScore":60,"hasLiveProgram":true,"expand":"metrics,program","page":1,"pageSize":10},
+    "headers":{},
+    "flags":{"enablePredictiveFields":true,"operationalStateFullRollout":true},
+    "type":"normal",
+    "expected":{"minItems":1,"hasProgram":true}
+  },
+  {
+    "name":"weak_network_omit_program",
+    "query":{"page":1,"pageSize":60,"expand":"metrics,program"},
+    "headers":{},
+    "flags":{"enablePredictiveFields":true,"operationalStateFullRollout":true},
+    "type":"edge",
+    "expected":{"programOmitted":true}
+  },
+  {
+    "name":"sorting_edge_case",
+    "query":{"sort":"healthScore:desc,lastInteractionAt:asc","page":1,"pageSize":10},
+    "headers":{},
+    "flags":{"enablePredictiveFields":true,"operationalStateFullRollout":true},
+    "type":"edge",
+    "expected":{"sortedBy":"healthScore"}
+  },
+  {
+    "name":"predictive_off",
+    "query":{"expand":"next_maintenance","page":1,"pageSize":10},
+    "headers":{},
+    "flags":{"enablePredictiveFields":false,"operationalStateFullRollout":true},
+    "type":"edge",
+    "expected":{"noNextMaintenance":true}
+  },
+  {
+    "name":"malformed_sort_invalid_field",
+    "query":{"sort":"badField:desc","page":1},
+    "headers":{},
+    "flags":{},
+    "type":"invalid",
+    "expected":{"error":true}
+  },
+  {
+    "name":"malformed_nonstring_featureTag",
+    "query":{"featureTag":123,"page":1},
+    "headers":{},
+    "flags":{},
+    "type":"invalid",
+    "expected":{"error":false}
+  },
+  {
+    "name":"malformed_expand_unknown",
+    "query":{"expand":"metrics,unknown,program","page":1},
+    "headers":{},
+    "flags":{},
+    "type":"invalid",
+    "expected":{"error":true}
+  }
+]

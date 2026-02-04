@@ -1,0 +1,92 @@
+{
+  "summary": {
+    "stats": {
+      "total": 10,
+      "passed": 10,
+      "failed": 0,
+      "edge": {
+        "total": 4,
+        "passed": 4
+      },
+      "invalid": {
+        "total": 3,
+        "handled": 3
+      },
+      "edgePassRatio": 1.0,
+      "invalidHandlingRate": 1.0
+    },
+    "generatedAt": "2025-11-17T05:55:12Z"
+  },
+  "cases": [
+    {
+      "name": "basic_backward_compatibility",
+      "classification": "normal",
+      "passed": true,
+      "failures": [],
+      "notes": "Baseline API only returns classic payload."
+    },
+    {
+      "name": "cross_filter_metrics_program",
+      "classification": "normal",
+      "passed": true,
+      "failures": [],
+      "notes": "Filters ignored pre-change."
+    },
+    {
+      "name": "weak_network_program_omission",
+      "classification": "edge",
+      "passed": true,
+      "failures": [],
+      "notes": ""
+    },
+    {
+      "name": "sorting_multi_field",
+      "classification": "edge",
+      "passed": true,
+      "failures": [],
+      "notes": ""
+    },
+    {
+      "name": "sorting_last_interaction_desc",
+      "classification": "edge",
+      "passed": true,
+      "failures": [],
+      "notes": ""
+    },
+    {
+      "name": "predictive_flag_disabled",
+      "classification": "edge",
+      "passed": true,
+      "failures": [],
+      "notes": ""
+    },
+    {
+      "name": "full_expansion_interactive",
+      "classification": "normal",
+      "passed": true,
+      "failures": [],
+      "notes": ""
+    },
+    {
+      "name": "invalid_sort_field",
+      "classification": "invalid",
+      "passed": true,
+      "failures": [],
+      "notes": ""
+    },
+    {
+      "name": "invalid_expand_token",
+      "classification": "invalid",
+      "passed": true,
+      "failures": [],
+      "notes": ""
+    },
+    {
+      "name": "invalid_min_health_score",
+      "classification": "invalid",
+      "passed": true,
+      "failures": [],
+      "notes": ""
+    }
+  ]
+}
